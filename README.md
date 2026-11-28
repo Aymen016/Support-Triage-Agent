@@ -1,5 +1,7 @@
 # Support Triage Agent
 
+[![CI](https://github.com/Aymen016/Support-Triage-Agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Aymen016/Support-Triage-Agent/actions/workflows/ci.yml)
+
 > A small business gets 40-80 support emails a day. One person manually reads each one,
 > decides if it's urgent, figures out which category it belongs to, writes a reply, and
 > copies the details into a spreadsheet. It takes 3 hours a day and things fall through
@@ -12,6 +14,38 @@
 
 --- 
 
+
+## Quickstart (no API key needed)
+
+```bash
+pip install -r requirements.txt   # Python 3.11+
+pytest tests -q                   # 68 tests, all offline
+uvicorn api.main:app --reload     # API docs at http://localhost:8000/docs
+```
+
+Without `ANTHROPIC_API_KEY`, the agent runs on a free offline fake and says so in every response. Full setup (frontend, Gmail, Sheets) is under [Setup](#setup).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Gmail label or fixture emails] --> B[Ingest]
+    B --> C[Agent loop<br/>max 8 steps]
+    C --> T1[classify]
+    C --> T2[extract details]
+    C --> T3[search knowledge base]
+    C --> T4[draft reply]
+    C --> T5[escalate]
+    C -->|low confidence| E[Forced escalation]
+    C --> D[(SQLAlchemy DB<br/>emails, drafts, steps)]
+    D --> R[FastAPI review queue<br/>plus live SSE progress]
+    R --> H{Human decision<br/>approve, edit, reject, escalate}
+    H -->|approve_email| S[Send Gmail reply<br/>and log to Sheet]
+```
+
+Nothing is sent until a human approves. `approve_email()` is the only path to "sent".
+
+---
 
 ## Status
 
