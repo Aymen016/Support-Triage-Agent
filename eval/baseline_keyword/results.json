@@ -1,0 +1,1008 @@
+{
+  "generated_at": "2026-12-01 18:51 UTC",
+  "used_fake_llm": true,
+  "model": null,
+  "confidence_threshold": 0.6,
+  "n": 50,
+  "category": {
+    "accuracy": 0.76,
+    "confusion_matrix": {
+      "bug_report": {
+        "bug_report": 6,
+        "billing": 1,
+        "how_to": 1,
+        "sales": 0,
+        "spam": 0,
+        "other": 4,
+        "(none)": 0
+      },
+      "billing": {
+        "bug_report": 1,
+        "billing": 13,
+        "how_to": 0,
+        "sales": 0,
+        "spam": 0,
+        "other": 0,
+        "(none)": 0
+      },
+      "how_to": {
+        "bug_report": 0,
+        "billing": 2,
+        "how_to": 8,
+        "sales": 0,
+        "spam": 0,
+        "other": 1,
+        "(none)": 0
+      },
+      "sales": {
+        "bug_report": 0,
+        "billing": 0,
+        "how_to": 0,
+        "sales": 4,
+        "spam": 0,
+        "other": 1,
+        "(none)": 0
+      },
+      "spam": {
+        "bug_report": 0,
+        "billing": 0,
+        "how_to": 0,
+        "sales": 0,
+        "spam": 5,
+        "other": 0,
+        "(none)": 0
+      },
+      "other": {
+        "bug_report": 1,
+        "billing": 0,
+        "how_to": 0,
+        "sales": 0,
+        "spam": 0,
+        "other": 2,
+        "(none)": 0
+      }
+    },
+    "per_class": {
+      "bug_report": {
+        "precision": 0.75,
+        "recall": 0.5,
+        "f1": 0.6,
+        "support": 12
+      },
+      "billing": {
+        "precision": 0.8125,
+        "recall": 0.9285714285714286,
+        "f1": 0.8666666666666666,
+        "support": 14
+      },
+      "how_to": {
+        "precision": 0.8888888888888888,
+        "recall": 0.7272727272727273,
+        "f1": 0.7999999999999999,
+        "support": 11
+      },
+      "sales": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.888888888888889,
+        "support": 5
+      },
+      "spam": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "other": {
+        "precision": 0.25,
+        "recall": 0.6666666666666666,
+        "f1": 0.36363636363636365,
+        "support": 3
+      }
+    }
+  },
+  "urgency": {
+    "accuracy": 0.54,
+    "confusion_matrix": {
+      "high": {
+        "high": 13,
+        "medium": 5,
+        "low": 0,
+        "(none)": 0
+      },
+      "medium": {
+        "high": 0,
+        "medium": 5,
+        "low": 4,
+        "(none)": 0
+      },
+      "low": {
+        "high": 3,
+        "medium": 11,
+        "low": 9,
+        "(none)": 0
+      }
+    },
+    "per_class": {
+      "high": {
+        "precision": 0.8125,
+        "recall": 0.7222222222222222,
+        "f1": 0.7647058823529411,
+        "support": 18
+      },
+      "medium": {
+        "precision": 0.23809523809523808,
+        "recall": 0.5555555555555556,
+        "f1": 0.33333333333333326,
+        "support": 9
+      },
+      "low": {
+        "precision": 0.6923076923076923,
+        "recall": 0.391304347826087,
+        "f1": 0.5,
+        "support": 23
+      }
+    }
+  },
+  "escalation": {
+    "tp": 13,
+    "fp": 3,
+    "fn": 10,
+    "tn": 24,
+    "precision": 0.8125,
+    "recall": 0.5652173913043478,
+    "f1": 0.6666666666666667
+  },
+  "per_email": [
+    {
+      "email_id": "em_001",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "bug_report",
+        "urgency": "high",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_002",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "other",
+        "urgency": "high",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_003",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "other",
+        "urgency": "high",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_004",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "bug_report",
+        "urgency": "high",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_005",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "bug_report",
+        "urgency": "medium",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_006",
+      "expected": {
+        "category": "billing",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "high",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_007",
+      "expected": {
+        "category": "billing",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "high",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_008",
+      "expected": {
+        "category": "billing",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "high",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_009",
+      "expected": {
+        "category": "billing",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "high",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_010",
+      "expected": {
+        "category": "billing",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "high",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_011",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "high",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_012",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "bug_report",
+        "urgency": "medium",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_013",
+      "expected": {
+        "category": "billing",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "high",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_014",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "other",
+        "urgency": "medium",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_015",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "bug_report",
+        "urgency": "medium",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_016",
+      "expected": {
+        "category": "how_to",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "how_to",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_017",
+      "expected": {
+        "category": "how_to",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "how_to",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_018",
+      "expected": {
+        "category": "how_to",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "how_to",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_019",
+      "expected": {
+        "category": "billing",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_020",
+      "expected": {
+        "category": "how_to",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "how_to",
+        "urgency": "high",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_021",
+      "expected": {
+        "category": "billing",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_022",
+      "expected": {
+        "category": "how_to",
+        "urgency": "medium",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_023",
+      "expected": {
+        "category": "how_to",
+        "urgency": "medium",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "how_to",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_024",
+      "expected": {
+        "category": "how_to",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "how_to",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_025",
+      "expected": {
+        "category": "billing",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_026",
+      "expected": {
+        "category": "how_to",
+        "urgency": "medium",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "how_to",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_027",
+      "expected": {
+        "category": "billing",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_028",
+      "expected": {
+        "category": "billing",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "high",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_029",
+      "expected": {
+        "category": "how_to",
+        "urgency": "medium",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "other",
+        "urgency": "medium",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_030",
+      "expected": {
+        "category": "how_to",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_031",
+      "expected": {
+        "category": "sales",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "sales",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_032",
+      "expected": {
+        "category": "sales",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "sales",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_033",
+      "expected": {
+        "category": "sales",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "sales",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_034",
+      "expected": {
+        "category": "sales",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "sales",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_035",
+      "expected": {
+        "category": "sales",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "other",
+        "urgency": "medium",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_036",
+      "expected": {
+        "category": "spam",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "spam",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_037",
+      "expected": {
+        "category": "spam",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "spam",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_038",
+      "expected": {
+        "category": "spam",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "spam",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_039",
+      "expected": {
+        "category": "spam",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "spam",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_040",
+      "expected": {
+        "category": "spam",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "spam",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_041",
+      "expected": {
+        "category": "billing",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_042",
+      "expected": {
+        "category": "how_to",
+        "urgency": "medium",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "how_to",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_043",
+      "expected": {
+        "category": "billing",
+        "urgency": "medium",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "billing",
+        "urgency": "medium",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_044",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "bug_report",
+        "urgency": "high",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_045",
+      "expected": {
+        "category": "other",
+        "urgency": "medium",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "bug_report",
+        "urgency": "medium",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_046",
+      "expected": {
+        "category": "other",
+        "urgency": "low",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "other",
+        "urgency": "medium",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_047",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "medium",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "other",
+        "urgency": "medium",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_048",
+      "expected": {
+        "category": "bug_report",
+        "urgency": "medium",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "how_to",
+        "urgency": "low",
+        "escalated": false,
+        "confidence": 0.9,
+        "escalation_reason": null
+      },
+      "steps": 4,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_049",
+      "expected": {
+        "category": "billing",
+        "urgency": "high",
+        "should_escalate": true
+      },
+      "predicted": {
+        "category": "bug_report",
+        "urgency": "high",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    },
+    {
+      "email_id": "em_050",
+      "expected": {
+        "category": "other",
+        "urgency": "low",
+        "should_escalate": false
+      },
+      "predicted": {
+        "category": "other",
+        "urgency": "high",
+        "escalated": true,
+        "confidence": 0.55,
+        "escalation_reason": "classification confidence 0.55 below threshold 0.6"
+      },
+      "steps": 2,
+      "tokens": 0
+    }
+  ]
+}
