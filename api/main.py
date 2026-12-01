@@ -46,6 +46,7 @@ from api.db import (
     list_emails, make_session_factory, reject_email, save_incoming_email, save_loop_result, session_scope,
     update_settings,
 )
+from agent.observability import configure_logging, log_event, new_request_id, request_id_var
 from api.pipeline import build_email_source, build_llm, build_orchestrator
 from integrations import google_auth
 
@@ -55,6 +56,7 @@ load_dotenv()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from api.db import get_engine
+    configure_logging()
     engine = get_engine()
     init_db(engine)
     app.state.session_factory = make_session_factory(engine)
@@ -69,6 +71,20 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def request_id_middleware(request, call_next):
+    """Every request gets an ID (from X-Request-ID or generated). It appears in
+    every log line for that request and is echoed back in the response header."""
+    request_id = request.headers.get("x-request-id") or new_request_id()
+    token = request_id_var.set(request_id)
+    try:
+        response = await call_next(request)
+    finally:
+        request_id_var.reset(token)
+    response.headers["X-Request-ID"] = request_id
+    return response
 
 
 def get_session_factory():
@@ -260,23 +276,29 @@ def post_run(session_factory=Depends(get_session_factory)):
         tone_instructions = settings.tone_instructions
         category_notes = settings.category_notes or None
 
-    drafted = escalated = 0
+    drafted = escalated = failed = 0
     for email in to_process:
-        result = run_agent_loop(
-            email, orchestrator=build_orchestrator(used_fake), llm=llm,
-            confidence_threshold=confidence_threshold,
-            classify_extra_instructions=category_notes,
-            default_tone_instructions=tone_instructions,
-        )
-        with session_scope(session_factory) as session:
-            save_loop_result(session, email, result)
+        # One bad email must not abort the batch or lose the work already done.
+        try:
+            result = run_agent_loop(
+                email, orchestrator=build_orchestrator(used_fake), llm=llm,
+                confidence_threshold=confidence_threshold,
+                classify_extra_instructions=category_notes,
+                default_tone_instructions=tone_instructions,
+            )
+            with session_scope(session_factory) as session:
+                save_loop_result(session, email, result)
+        except Exception as exc:
+            failed += 1
+            log_event("email_failed", level=40, email_id=email.id, error=f"{type(exc).__name__}: {exc}")
+            continue
         if result.status == "drafted":
             drafted += 1
         else:
             escalated += 1
 
     return RunSummaryOut(
-        processed=len(to_process), drafted=drafted, escalated=escalated,
+        processed=len(to_process) - failed, drafted=drafted, escalated=escalated, failed=failed,
         skipped_already_seen=total_candidates - len(to_process), used_fake_llm=used_fake,
         email_source="gmail" if used_gmail else "fixtures",
     )
@@ -298,26 +320,39 @@ async def get_run_stream(session_factory=Depends(get_session_factory)):
         category_notes = settings.category_notes or None
     event_queue: queue.Queue = queue.Queue()
 
+    request_id = request_id_var.get()
+
     def worker():
-        for email in to_process:
-            event_queue.put(("email_start", {"email_id": email.id, "subject": email.subject}))
+        # Threads do not inherit the request's context, so carry the ID across.
+        request_id_var.set(request_id)
+        try:
+            for email in to_process:
+                event_queue.put(("email_start", {"email_id": email.id, "subject": email.subject}))
 
-            def on_step(step: AgentStep, _email=email):
-                event_queue.put(("step", {"email_id": _email.id, **step.model_dump()}))
+                def on_step(step: AgentStep, _email=email):
+                    event_queue.put(("step", {"email_id": _email.id, **step.model_dump()}))
 
-            result = run_agent_loop(
-                email, orchestrator=build_orchestrator(used_fake), llm=llm, on_step=on_step,
-                confidence_threshold=confidence_threshold,
-                classify_extra_instructions=category_notes,
-                default_tone_instructions=tone_instructions,
-            )
-            with session_scope(session_factory) as session:
-                save_loop_result(session, email, result)
-            event_queue.put(("email_done", {"email_id": email.id, "status": result.status}))
-        event_queue.put(("done", {
-            "used_fake_llm": used_fake, "total": len(to_process),
-            "email_source": "gmail" if used_gmail else "fixtures",
-        }))
+                try:
+                    result = run_agent_loop(
+                        email, orchestrator=build_orchestrator(used_fake), llm=llm, on_step=on_step,
+                        confidence_threshold=confidence_threshold,
+                        classify_extra_instructions=category_notes,
+                        default_tone_instructions=tone_instructions,
+                    )
+                    with session_scope(session_factory) as session:
+                        save_loop_result(session, email, result)
+                except Exception as exc:
+                    log_event("email_failed", level=40, email_id=email.id, error=f"{type(exc).__name__}: {exc}")
+                    event_queue.put(("email_done", {"email_id": email.id, "status": "failed"}))
+                    continue
+                event_queue.put(("email_done", {"email_id": email.id, "status": result.status}))
+        finally:
+            # Always end the stream. Without this an unexpected error left the
+            # browser waiting forever for a "done" event.
+            event_queue.put(("done", {
+                "used_fake_llm": used_fake, "total": len(to_process),
+                "email_source": "gmail" if used_gmail else "fixtures",
+            }))
 
     threading.Thread(target=worker, daemon=True).start()
 

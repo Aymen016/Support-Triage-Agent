@@ -100,6 +100,7 @@ class RunSummaryOut(BaseModel):
     skipped_already_seen: int
     used_fake_llm: bool
     email_source: Literal["fixtures", "gmail"]
+    failed: int = 0  # emails that raised an unexpected error and were skipped
 
 
 class IntegrationsStatusOut(BaseModel):

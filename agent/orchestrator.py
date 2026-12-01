@@ -63,7 +63,13 @@ class AnthropicOrchestrator(Orchestrator):
         key = api_key or os.environ.get("ANTHROPIC_API_KEY")
         if not key:
             raise RuntimeError("No ANTHROPIC_API_KEY set — see .env.example, or use ScriptedOrchestrator offline.")
-        self._client = anthropic.Anthropic(api_key=key)
+        # The SDK retries connection errors, 408/409/429 and 5xx with exponential
+        # backoff. Bound the wait so a stuck call can never hang a run.
+        self._client = anthropic.Anthropic(
+            api_key=key,
+            timeout=float(os.environ.get("ANTHROPIC_TIMEOUT_SECONDS", "30")),
+            max_retries=int(os.environ.get("ANTHROPIC_MAX_RETRIES", "3")),
+        )
         self.model = model
 
     def next_turn(self, messages: list[dict], tools: list[dict]) -> OrchestratorTurn:

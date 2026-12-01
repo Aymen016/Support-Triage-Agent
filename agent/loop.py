@@ -26,11 +26,13 @@ Design decisions (see README "Design decisions" for the fuller version):
 """
 from __future__ import annotations
 
+import logging
 import time
 from typing import Callable, Optional
 
 from pydantic import ValidationError
 
+from agent.observability import MeteredLLM, estimate_cost_usd, log_event
 from agent.orchestrator import Orchestrator, ToolCallRequest
 from agent.llm_client import LLMClient
 from agent.schemas import (
@@ -66,11 +68,25 @@ class _LoopState:
         self.failures: dict[str, int] = {}
         self.status: Optional[str] = None  # "drafted" | "escalated", set on termination
         self.on_step = on_step
+        # Token accounting: tokens used by the orchestrator's last turn, plus the
+        # LLM tokens the tools used since the previous recorded step, are charged
+        # to the next step recorded. Summing the steps gives the run total.
+        self.meter: Optional[MeteredLLM] = None
+        self.meter_seen = (0, 0)
+        self.pending_in = 0
+        self.pending_out = 0
 
 
 def _record(state: _LoopState, tool_called: str, arguments: dict, result_obj, latency_ms: float,
             is_error: bool, input_tokens: int = 0, output_tokens: int = 0) -> AgentStep:
     result_dict = result_obj.model_dump() if hasattr(result_obj, "model_dump") else {"detail": str(result_obj)}
+    input_tokens += state.pending_in
+    output_tokens += state.pending_out
+    state.pending_in = state.pending_out = 0
+    if state.meter is not None:
+        input_tokens += state.meter.input_tokens - state.meter_seen[0]
+        output_tokens += state.meter.output_tokens - state.meter_seen[1]
+        state.meter_seen = (state.meter.input_tokens, state.meter.output_tokens)
     step = AgentStep(
         email_id=state.email.id,
         step_number=len(state.steps) + 1,
@@ -83,6 +99,11 @@ def _record(state: _LoopState, tool_called: str, arguments: dict, result_obj, la
         output_tokens=output_tokens,
     )
     state.steps.append(step)
+    log_event(
+        "agent_step", email_id=state.email.id, step=step.step_number, tool=tool_called,
+        latency_ms=round(latency_ms, 1), is_error=is_error,
+        input_tokens=input_tokens, output_tokens=output_tokens,
+    )
     if state.on_step:
         state.on_step(step)
     return step
@@ -237,12 +258,23 @@ def run_agent_loop(
     default_tone_instructions: str = DEFAULT_TONE_INSTRUCTIONS,
 ) -> LoopResult:
     state = _LoopState(email, on_step=on_step)
+    run_started = time.perf_counter()
+    llm = llm if isinstance(llm, MeteredLLM) else MeteredLLM(llm)
+    state.meter = llm
     tools = anthropic_tool_defs()
     messages = [{"role": "user", "content": f"Subject: {email.subject}\n\nBody:\n{email.body}"}]
 
     while len(state.steps) < max_steps and state.status is None:
-        turn = orchestrator.next_turn(messages, tools)
+        try:
+            turn = orchestrator.next_turn(messages, tools)
+        except Exception as exc:  # LLM down, timeout or rate limit after the client's own retries
+            log_event("orchestrator_unavailable", level=logging.WARNING,
+                      email_id=email.id, error=f"{type(exc).__name__}: {exc}")
+            _force_escalate(state, f"orchestrator unavailable ({type(exc).__name__}); needs a human")
+            break
         messages.append(turn.assistant_message)
+        state.pending_in += turn.input_tokens
+        state.pending_out += turn.output_tokens
 
         if not turn.tool_calls:
             # Model thinks it's done without drafting or escalating — don't trust that.
@@ -281,6 +313,15 @@ def run_agent_loop(
     ))
     if isinstance(sheet_result, ToolError):
         sheet_result = None
+
+    total_in = sum(st.input_tokens or 0 for st in state.steps)
+    total_out = sum(st.output_tokens or 0 for st in state.steps)
+    log_event(
+        "agent_run", email_id=email.id, status=state.status, steps=len(state.steps),
+        wall_ms=round((time.perf_counter() - run_started) * 1000, 1),
+        input_tokens=total_in, output_tokens=total_out,
+        estimated_cost_usd=estimate_cost_usd(total_in, total_out),
+    )
 
     return LoopResult(
         email_id=email.id, status=state.status, steps=state.steps,
