@@ -19,7 +19,7 @@
 
 ```bash
 pip install -r requirements.txt   # Python 3.11+
-pytest tests -q                   # 68 tests, all offline
+pytest tests -q                   # 74 tests, all offline
 uvicorn api.main:app --reload     # API docs at http://localhost:8000/docs
 ```
 
@@ -58,9 +58,9 @@ Nothing is sent until a human approves. `approve_email()` is the only path to "s
 | 5 | FastAPI backend | ✅ Done |
 | 5 | React dashboard (Review Queue / Runs / Settings) | ✅ Done — redesigned as a full app shell (sidebar, top bar, light/dark mode) and verified end-to-end in a real browser (screenshots, zero console errors), not yet used against a real Anthropic key |
 | 6 | Real Gmail + Google Sheets integrations | ✅ Done — needs a real Google Cloud OAuth app + one-time `python -m integrations.google_auth` bootstrap to actually exercise live (see Setup) |
-| 7 | Evaluation | 🟡 Classification + urgency accuracy work today; escalation precision/recall and draft-quality scoring still need the full-loop eval extension |
+| 7 | Evaluation | 🟡 Harness done: full-loop eval with category/urgency confusion matrices, escalation precision/recall, and a 30-sample human draft rubric. Real-model results not yet published (see [Evaluation](#evaluation)) |
 
-68 backend tests pass (`pytest tests/ -v`), all against a free offline `FakeLLMClient` / `ScriptedOrchestrator` pair (and mocked Gmail/Sheets APIs) — nothing costs money, needs a key, or hits a real Google API to verify the logic. The frontend builds clean (`npm run build`), lints clean (`npm run lint`), and has been driven end-to-end with a headless browser (Review Queue, email detail, approve-confirmation modal, dark mode) with zero console errors.
+74 backend tests pass (`pytest tests/ -v`), all against a free offline `FakeLLMClient` / `ScriptedOrchestrator` pair (and mocked Gmail/Sheets APIs) — nothing costs money, needs a key, or hits a real Google API to verify the logic. The frontend builds clean (`npm run build`), lints clean (`npm run lint`), and has been driven end-to-end with a headless browser (Review Queue, email detail, approve-confirmation modal, dark mode) with zero console errors.
 
 ### What's actually working right now
 
@@ -101,7 +101,7 @@ Nothing is sent until a human approves. `approve_email()` is the only path to "s
 
 1. **Exercise Phase 6 live** — the Gmail + Sheets code is written and unit-tested against mocked APIs, but has not been run against a real Google Cloud project/inbox yet (this sandbox can't reach Google's APIs). See "Setup — Phase 6" below for the one-time OAuth bootstrap, then a live smoke test: label a real test email, `POST /run`, approve it, and confirm the reply sends and a row lands in the Sheet.
 2. **Extend the redesign to Dashboard/Overview, Analytics, Knowledge Base, Activity Log, and a full Integrations page** — the Review Queue and app shell are done; those screens don't exist yet.
-3. **Phase 7 extension** — `eval/run_eval.py` currently scores classification + urgency; escalation precision/recall and draft-quality scoring need the full loop wired in.
+3. **Publish Phase 7 results** — run `python -m eval.run_eval` with a real key, commit `eval/results/`, hand-score the 30 drafts, and put the headline numbers in [Evaluation](#evaluation).
 
 ---
 
@@ -137,7 +137,7 @@ Optional — without this, `/run` keeps using fixtures and local-CSV logging exa
 
 ## Run the tests
 ```bash
-pytest tests/ -v          # backend — 68 tests, no API key or Google credentials needed
+pytest tests/ -v          # backend — 74 tests, no API key or Google credentials needed
 cd frontend && npm run build && npm run lint   # frontend — type-checks and lints
 ```
 
@@ -146,11 +146,37 @@ cd frontend && npm run build && npm run lint   # frontend — type-checks and li
 python -m ingest.generate_fixtures
 ```
 
-## Run the eval
+## Evaluation
+
+`eval/run_eval.py` runs every one of the 50 labelled fixtures through the **full agent loop** (orchestrator, tools and the forced low-confidence escalation), not just the classifier, and writes to `eval/results/`:
+
+- `report.md`: category and urgency **confusion matrices** with per-class precision/recall/F1, **escalation precision/recall/F1** (positive class = escalated), and a table of every miss.
+- `results.json`: the same numbers plus per-email predictions, for diffing between prompt changes.
+- `draft_rubric.csv`: 30 seeded-random drafted replies with the email and the KB articles the agent saw, for a human to score 1–5 on **tone, correctness and grounding** ([eval/RUBRIC.md](eval/RUBRIC.md)).
+
 ```bash
-python -m eval.run_eval --fake     # free, sanity-check only
-python -m eval.run_eval            # real Claude, needs ANTHROPIC_API_KEY in .env
+python -m eval.run_eval --fake                               # free, checks the harness; writes eval/results_fake/ (gitignored)
+python -m eval.run_eval                                      # real Claude, needs ANTHROPIC_API_KEY in .env
+python -m eval.score_rubric eval/results/draft_rubric.csv    # after hand-scoring -> draft_rubric_summary.md
 ```
+
+The eval stubs out `log_to_sheet`, so it never writes to `data/sheet_log.csv` or a real Sheet. Fake-mode reports are stamped "FAKE RUN — not real accuracy" and go to a separate folder.
+
+### Results
+
+**Keyword baseline (no model).** [Full report with confusion matrices](eval/baseline_keyword/report.md). This is `--fake` mode: categories and urgency come from simple keyword rules in `FakeLLMClient`, not from Claude. It is a floor the real agent should beat, **not the agent's accuracy**.
+
+| metric | keyword baseline | real agent (Claude) |
+|---|---:|---:|
+| Category accuracy | 76% (38/50) | not run yet |
+| Urgency accuracy | 54% (27/50) | not run yet |
+| High-urgency recall | 72% | not run yet |
+| Escalation precision | 81% | not run yet |
+| Escalation recall | 57% (13/23) | not run yet |
+| Draft quality (human rubric, 30 samples) | n/a (fake drafts are one canned reply) | not scored yet |
+
+The real-agent column needs one paid run with an `ANTHROPIC_API_KEY`. It hasn't been done yet.
+
 
 ---
 
@@ -174,4 +200,4 @@ python -m eval.run_eval            # real Claude, needs ANTHROPIC_API_KEY in .en
 - Auto-send toggle (`auto_send_enabled` in Settings) is stored but still inert — approval always requires a human click; nothing auto-sends on its own even with Gmail configured.
 - Gmail polling fetches one page (25 messages) per `/run` call, no auto-pagination — a large backlog needs a few manual re-runs to fully drain.
 - Gmail/Sheets code is implemented and unit-tested against mocked APIs, but hasn't been run against a real Google Cloud project/inbox yet (see "What's next").
-- Eval only covers classification + urgency accuracy so far, not escalation precision/recall or draft quality.
+- Eval metrics and the draft rubric are implemented, but no real-model run or hand-scored rubric has been committed yet. 50 fixtures is a small test set, so one email moves accuracy by 2 points.

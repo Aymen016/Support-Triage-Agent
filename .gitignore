@@ -10,3 +10,4 @@ credentials.json
 node_modules/
 frontend/dist/
 .DS_Store
+eval/results_fake/
