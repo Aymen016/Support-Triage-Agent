@@ -19,6 +19,19 @@ _FIELDNAMES = ["row_id", "timestamp", "email_id", "sender", "category", "urgency
 
 _SHEET_RANGE = "Sheet1!A:H"
 
+# A cell starting with one of these is executed as a formula when the CSV is
+# opened in Excel or LibreOffice. Sender addresses and approver names come from
+# outside the system, so the local CSV neutralizes them (OWASP "CSV injection").
+# The Google Sheets path writes with valueInputOption=RAW, which never parses
+# formulas, so it does not need this.
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(value):
+    if isinstance(value, str) and value.startswith(_FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
 
 def _row_dict(input: LogToSheetInput, row_id: str) -> dict:
     """Single source of truth for column order/values — shared by both destinations."""
@@ -59,7 +72,7 @@ def _log_to_local_csv(input: LogToSheetInput) -> LogToSheetOutput | ToolError:
             writer = csv.DictWriter(f, fieldnames=_FIELDNAMES)
             if not file_exists:
                 writer.writeheader()
-            writer.writerow(row)
+            writer.writerow({k: _csv_safe(v) for k, v in row.items()})
 
         return LogToSheetOutput(success=True, sheet_row_id=row["row_id"], destination="local_csv")
     except OSError as e:
