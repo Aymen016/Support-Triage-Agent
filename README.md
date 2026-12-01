@@ -27,6 +27,8 @@ Without `ANTHROPIC_API_KEY`, the agent runs on a free offline fake and says so i
 
 ## Architecture
 
+A diagram, component table and decision records live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/adr/](docs/adr/).
+
 ```mermaid
 flowchart LR
     A[Gmail label or fixture emails] --> B[Ingest]
