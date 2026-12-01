@@ -200,3 +200,29 @@ def test_run_stream_emits_events(client):
                     break
         assert "email_start" in events
         assert "step" in events
+
+
+def test_request_id_is_generated_and_echoed(client):
+    generated = client.get("/health").headers["x-request-id"]
+    assert len(generated) == 12
+    echoed = client.get("/health", headers={"X-Request-ID": "trace-abc"}).headers["x-request-id"]
+    assert echoed == "trace-abc"
+
+
+def test_one_failing_email_does_not_abort_the_run(client, monkeypatch):
+    import api.main as api_main
+
+    real = api_main.run_agent_loop
+    calls = {"n": 0}
+
+    def flaky(email, *args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("boom")
+        return real(email, *args, **kwargs)
+
+    monkeypatch.setattr(api_main, "run_agent_loop", flaky)
+    body = client.post("/run").json()
+    assert body["failed"] == 1
+    assert body["processed"] == 49
+    assert body["drafted"] + body["escalated"] == 49

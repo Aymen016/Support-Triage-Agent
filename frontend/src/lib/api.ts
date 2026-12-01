@@ -80,6 +80,7 @@ export interface RunSummary {
   skipped_already_seen: number;
   used_fake_llm: boolean;
   email_source: "fixtures" | "gmail";
+  failed?: number;
 }
 
 export interface IntegrationsStatus {

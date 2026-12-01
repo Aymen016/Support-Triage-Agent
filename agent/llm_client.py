@@ -55,7 +55,13 @@ class AnthropicLLMClient(LLMClient):
                 "No ANTHROPIC_API_KEY set. Put it in your .env file (see .env.example) "
                 "or pass api_key= explicitly. For offline dev/tests, use FakeLLMClient instead."
             )
-        self._client = anthropic.Anthropic(api_key=key)
+        # The SDK retries connection errors, 408/409/429 and 5xx with exponential
+        # backoff. Bound the wait so a stuck call can never hang a run.
+        self._client = anthropic.Anthropic(
+            api_key=key,
+            timeout=float(os.environ.get("ANTHROPIC_TIMEOUT_SECONDS", "30")),
+            max_retries=int(os.environ.get("ANTHROPIC_MAX_RETRIES", "3")),
+        )
         self.model = model
 
     def complete_json(self, system: str, user: str, max_tokens: int = 1024) -> LLMResponse:
